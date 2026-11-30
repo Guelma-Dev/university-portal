@@ -19,8 +19,8 @@
         cards: 30 * 60,
         academic: 30 * 60,
         banner: 3 * 3600,
-        wilaya: 12 * 3600,
-        residence: 12 * 3600,
+        wilaya: 30 * 24 * 3600,
+        residence: 30 * 24 * 3600,
         gs: 20 * 3600,
         depots: 60 * 60,
     };
@@ -275,7 +275,7 @@
         ]);
     }
 
-    function _http(method, url, headers, bodyText) {
+    function _httpOnce(method, url, headers, bodyText) {
         const isOnou = String(url).indexOf('gs-api.onou.dz') !== -1;
         const isElearning = String(url).indexOf('elearning.univ-guelma.dz') !== -1;
         const isDspace = /(^|\.)dspace\./.test(String(url));
@@ -347,7 +347,24 @@
         return _httpFallback(method, url, headers, bodyText);
     }
 
-    function _httpBinary(method, url, headers, bodyText) {
+    // Mirror failover (2026-12-01): api-webetu.mesrs.dz has begun dropping
+    // this client's connections mid-request, which took down every section
+    // fed by /api/infos (card, grades, wilaya/residence). The same API is
+    // served identically by progres.mesrs.dz — when a request to the webetu
+    // host dies at network level (a real HTTP answer never triggers this),
+    // retry it once against the mirror host.
+    function _http(method, url, headers, bodyText) {
+        return _httpOnce(method, url, headers, bodyText).catch(function (err) {
+            if (typeof url === 'string' && url.indexOf(API_HOST) === 0) {
+                const mirror = AUTH_HOST + url.slice(API_HOST.length);
+                PN.log({ kind: 'http-mirror', url: _hostOnly(url), method: method });
+                return _httpOnce(method, mirror, headers, bodyText);
+            }
+            throw err;
+        });
+    }
+
+    function _httpBinaryOnce(method, url, headers, bodyText) {
         const cap = _capHttp();
         if (cap && typeof cap.request === 'function') {
             const opt = {
@@ -375,6 +392,17 @@
             });
         }
         return _httpBinaryFallback(method, url, headers, bodyText);
+    }
+
+    function _httpBinary(method, url, headers, bodyText) {
+        return _httpBinaryOnce(method, url, headers, bodyText).catch(function (err) {
+            if (typeof url === 'string' && url.indexOf(API_HOST) === 0) {
+                const mirror = AUTH_HOST + url.slice(API_HOST.length);
+                PN.log({ kind: 'http-mirror', url: _hostOnly(url), method: method, binary: 1 });
+                return _httpBinaryOnce(method, mirror, headers, bodyText);
+            }
+            throw err;
+        });
     }
 
     function _httpBinaryFallback(method, url, headers, bodyText) {
