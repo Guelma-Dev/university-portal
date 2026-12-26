@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>معاينة الرئيسية — اتجاه McGill الزجاجي (ضيف)</title>
+<style>
+/* McGill Glass preview — self-contained, guest mock, NO external deps */
+:root {
+    --bg: #04080F;
+    --bg2: #0A1220;
+    --card: rgba(255, 255, 255, .045);
+    --card2: rgba(255, 255, 255, .07);
+    --hair: rgba(255, 255, 255, .09);
+    --hair-top: rgba(255, 255, 255, .16);
+    --txt: #F5F7FA;
+    --mut: #A6AEBA;
+    --acc: #2F7CF6;
+    --acc2: #47A6DA;
+    --ok: #34D399;
+    --bad: #FF7070;
+    --r: 22px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+    background: radial-gradient(120% 60% at 50% -10%, rgba(47, 124, 246, .14), transparent 60%), var(--bg);
+    color: var(--txt);
+    font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 110px;
+}
+.wrap { max-width: 480px; margin: 0 auto; padding: 18px 16px 0; }
+/* entrance stagger */
+.rise { opacity: 0; transform: translateY(18px); animation: rise .45s cubic-bezier(.2, .9, .3, 1.2) forwards; }
+.rise:nth-child(1) { animation-delay: .03s } .rise:nth-child(2) { animation-delay: .09s }
+.rise:nth-child(3) { animation-delay: .15s } .rise:nth-child(4) { animation-delay: .21s }
+.rise:nth-child(5) { animation-delay: .27s } .rise:nth-child(6) { animation-delay: .33s }
+@keyframes rise { to { opacity: 1; transform: none; } }
+/* header */
+.hd { display: flex; align-items: center; gap: 12px; padding: 6px 2px 16px; }
+.avatar {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--acc), #1D4ED8);
+    border: 2px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 6px 20px rgba(47, 124, 246, .35);
+}
+.hd-t { flex: 1; }
+.hd-t h1 { font-size: 1.25rem; font-weight: 800; }
+.hd-t p { color: var(--mut); font-size: .8rem; margin-top: 2px; }
+.login-chip {
+    border: 1px solid rgba(47, 124, 246, .5); background: rgba(47, 124, 246, .14);
+    color: #7FB3FF; font-family: inherit; font-weight: 800; font-size: .82rem;
+    min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    transition: transform .15s ease, background .2s ease;
+}
+.login-chip:active { transform: scale(.95); }
+/* glass card base (fake glass: NO backdrop-blur for weak GPUs) */
+.glass {
+    background: linear-gradient(165deg, var(--card2), var(--card)), var(--bg2);
+    border: 1px solid var(--hair);
+    border-top-color: var(--hair-top);
+    border-radius: var(--r);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+/* hero */
+.hero { padding: 18px; margin-bottom: 14px; position: relative; overflow: hidden; }
+.hero::before {
+    content: ""; position: absolute; inset-inline-end: -60px; top: -60px; width: 170px; height: 170px;
+    background: radial-gradient(circle, rgba(47, 124, 246, .35), transparent 70%);
+    pointer-events: none;
+}
+.hero-k { color: var(--acc2); font-size: .75rem; font-weight: 800; letter-spacing: .02em; }
+.hero h2 { font-size: 1.5rem; margin: 4px 0; }
+.hero-m { color: var(--mut); font-size: .85rem; display: flex; align-items: center; gap: 6px; }
+.hero-m svg { width: 15px; height: 15px; stroke: var(--acc2); }
+.pbar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .08); margin-top: 14px; overflow: hidden; }
+.pbar i { display: block; height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, var(--acc), var(--acc2));
+    transition: width 1.1s cubic-bezier(.2, .8, .2, 1); }
+.hero-f { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: .78rem; color: var(--mut); }
+.hero-f b { color: var(--ok); font-variant-numeric: tabular-nums; }
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.stat { padding: 14px 8px; text-align: center; }
+.stat b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff, #9CC2FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat span { color: var(--mut); font-size: .72rem; }
+/* section titles */
+.sec-t { display: flex; justify-content: space-between; align-items: center; margin: 4px 4px 10px; }
+.sec-t h3 { font-size: 1rem; }
+.sec-t button { background: none; border: none; color: var(--acc2); font-family: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; min-height: 44px; padding: 0 8px; }
+/* quick tiles */
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.q {
+    border: 1px solid var(--hair); border-top-color: var(--hair-top); border-radius: 18px;
+    background: linear-gradient(165deg, var(--card2), var(--card));
+    padding: 14px 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: inherit; color: var(--txt); font-size: .72rem; font-weight: 700; cursor: pointer;
+    transition: transform .15s ease, border-color .2s ease;
+    min-height: 44px;
+}
+.q:active { transform: scale(.93); }
+.q i { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    background: rgba(47, 124, 246, .14); border: 1px solid rgba(47, 124, 246, .3); }
+.q i svg { width: 22px; height: 22px; stroke: #7FB3FF; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* services */
+.svc { display: flex; flex-direction: column; gap: 10px; }
+.row {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    font-family: inherit; color: var(--txt); text-align: start; width: 100%; cursor: pointer;
+    font-size: .92rem; font-weight: 700;
+    transition: transform .15s ease;
+}
+.row:active { transform: scale(.98); }
+.row i { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .06); }
+.row i svg { width: 20px; height: 20px; stroke: var(--acc2); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.row small { display: block; color: var(--mut); font-weight: 400; font-size: .75rem; margin-top: 2px; }
+.row .ch { margin-inline-start: auto; color: var(--mut); font-size: 1rem; }
+/* bottom nav with sliding pill */
+.nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(4, 8, 15, .92);
+    border-top: 1px solid var(--hair);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-in { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; padding: 6px 8px; }
+#pill {
+    position: absolute; top: 6px; bottom: 6px; border-radius: 16px;
+    background: rgba(47, 124, 246, .16); border: 1px solid rgba(47, 124, 246, .35);
+    transition: transform .35s cubic-bezier(.3, 1.3, .4, 1), width .35s cubic-bezier(.3, 1.3, .4, 1);
+    pointer-events: none;
+}
+.nb {
+    background: none; border: none; color: var(--mut); font-family: inherit; font-size: .68rem; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    min-height: 58px; justify-content: center; cursor: pointer; position: relative; z-index: 1;
+    transition: color .25s ease;
+}
+.nb svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .25s ease; }
+.nb.on { color: #fff; }
+.nb.on svg { transform: translateY(-1px) scale(1.08); stroke: #7FB3FF; }
+.tag { text-align: center; color: var(--mut); font-size: .72rem; margin: 18px 0 6px; }
+@media (prefers-reduced-motion: reduce) {
+    .rise { animation: none; opacity: 1; transform: none; }
+    .pbar i { transition: none; width: 65% !important; }
+    #pill, .nb svg, .q, .login-chip { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header class="hd rise">
+        <div class="avatar">ض</div>
+        <div class="hd-t">
+            <h1>مساء الخير، ضيفنا</h1>
+            <p>الخميس 9 أكتوبر 2026 — جامعة قالمة</p>
+        </div>
+        <button class="login-chip" type="button">دخول</button>
+    </header>
+
+    <section class="hero glass rise">
+        <p class="hero-k">الحصة القادمة</p>
+        <h2>تحليل 1 — فوج 3</h2>
+        <p class="hero-m"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 08:00 – 09:30 · قاعة B12</p>
+        <div class="pbar"><i id="pfill"></i></div>
+        <div class="hero-f"><span>يبدأ بعد <b>45 دقيقة</b></span><span>الأستاذ: بن عيسى</span></div>
+    </section>
+
+    <section class="stats">
+        <div class="stat glass rise"><b data-count="14.25" data-dec="2">0</b><span>المعدل العام</span></div>
+        <div class="stat glass rise"><b data-count="4" data-dec="0">0</b><span>حصص اليوم</span></div>
+        <div class="stat glass rise"><b data-count="3" data-dec="0">0</b><span>إعلانات جديدة</span></div>
+    </section>
+
+    <div class="sec-t rise"><h3>وصول سريع</h3><button type="button">عرض الكل</button></div>
+    <section class="quick rise">
+        <button class="q" type="button"><i><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/></svg></i>النقاط</button>
+        <button class="q" type="button"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>الجدول</button>
+        <button class="q" type="button"><i><svg viewBox="0 0 24 24"><path d="M4 11h16a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1Zm2 0V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/></svg></i>الوجبات</button>
+        <button class="q" type="button"><i><svg viewBox="0 0 24 24"><path d="M4 16V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8M4 16h16M4 16v3m16-3v3M7 13h.01M17 13h.01"/></svg></i>النقل</button>
+    </section>
+
+    <div class="sec-t rise"><h3>الخدمات</h3></div>
+    <section class="svc">
+        <button class="row glass rise" type="button"><i><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/></svg></i><span>المكتبة<small>دروس ومراجع موادك</small></span><span class="ch">‹</span></button>
+        <button class="row glass rise" type="button"><i><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></i><span>جامعتي<small>موادك وغياباتك وإعلانات الكلية</small></span><span class="ch">‹</span></button>
+        <button class="row glass rise" type="button"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></i><span>حسابي<small>بطاقتك والتحديثات</small></span><span class="ch">‹</span></button>
+    </section>
+    <p class="tag">معاينة محلية — بيانات تجريبية للضيف، ليست من التطبيق</p>
+</div>
+
+<nav class="nav"><div class="nav-in" id="navin">
+    <span id="pill"></span>
+    <button class="nb on" type="button" data-i="0"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</button>
+    <button class="nb" type="button" data-i="1"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/></svg>النقاط</button>
+    <button class="nb" type="button" data-i="2"><svg viewBox="0 0 24 24"><path d="M4 11h16a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1Zm2 0V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/></svg>الوجبات</button>
+    <button class="nb" type="button" data-i="3"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>حسابي</button>
+</div></nav>
+
+<script>
+(function () {
+    'use strict';
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // progress bar
+    requestAnimationFrame(function () {
+        setTimeout(function () { document.getElementById('pfill').style.width = '65%'; }, 350);
+    });
+    // count-up stats (rAF + watchdog: never stuck on initial 0)
+    function count(el) {
+        var target = parseFloat(el.getAttribute('data-count'));
+        var dec = parseInt(el.getAttribute('data-dec'), 10) || 0;
+        var final = target.toFixed(dec);
+        var initial = el.textContent;
+        if (reduced) { el.textContent = final; return; }
+        var t0 = null, dur = 900;
+        function step(t) {
+            if (!t0) t0 = t;
+            var p = Math.min(1, (t - t0) / dur);
+            var e = 1 - Math.pow(1 - p, 3);
+            el.textContent = (target * e).toFixed(dec);
+            if (p < 1) requestAnimationFrame(step);
+        }
+        setTimeout(function () { requestAnimationFrame(step); }, 300);
+        setTimeout(function () { if (el.textContent === initial) el.textContent = final; }, 1800);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), count);
+    // sliding pill nav
+    var pill = document.getElementById('pill');
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.nb'));
+    function move(i) {
+        btns.forEach(function (b, j) { b.classList.toggle('on', i === j); });
+        var b = btns[i];
+        pill.style.width = b.offsetWidth + 'px';
+        pill.style.transform = 'translateX(' + (b.offsetLeft - 8) + 'px)';
+    }
+    btns.forEach(function (b, i) {
+        b.addEventListener('click', function () { move(i); });
+    });
+    window.addEventListener('resize', function () {
+        var cur = document.querySelector('.nb.on');
+        if (cur) move(btns.indexOf(cur));
+    });
+    move(0);
+})();
+</script>
+</body>
+</html>

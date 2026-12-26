@@ -2593,7 +2593,7 @@ function progresLogout() {
     try { if (window.CampusAccess) window.CampusAccess.unlink(); } catch (e) {}
     try {
         const s = getProgresSession();
-        if (s && s.uuid) localStorage.removeItem('progres_photo_' + s.uuid);
+        if (s && s.uuid) { localStorage.removeItem('progres_photo_' + s.uuid); localStorage.removeItem('progres_photo_fail_' + s.uuid); }
     } catch (e) {}
     localStorage.removeItem(PROGRES_SESSION_KEY);
     sessionStorage.removeItem(PROGRES_SESSION_KEY);
@@ -3161,8 +3161,33 @@ function renderStudentCardPage(card) {
 }
 
 let progresPhotoUrl = null;
+let _photoPromise = null;
+let _photoPromiseUuid = '';
+const PHOTO_FAIL_TTL = 6 * 60 * 60 * 1000;
 
-async function fetchProgresPhotoWithRetry(session, attempts = 3) {
+// The ministry image endpoint can fail deterministically (500) for some
+// accounts. Share one in-flight request and remember failures for a few
+// hours instead of hammering it on every screen.
+async function fetchProgresPhotoWithRetry(session) {
+    if (!session || !session.uuid) return null;
+    const failKey = 'progres_photo_fail_' + session.uuid;
+    try {
+        const lastFail = Number(localStorage.getItem(failKey) || 0);
+        if (lastFail && Date.now() - lastFail < PHOTO_FAIL_TTL) return null;
+    } catch (e) {}
+    if (_photoPromise && _photoPromiseUuid === session.uuid) return _photoPromise;
+    _photoPromiseUuid = session.uuid;
+    _photoPromise = _fetchProgresPhotoWithRetry(session).then(blob => {
+        try {
+            if (blob) localStorage.removeItem(failKey);
+            else localStorage.setItem(failKey, String(Date.now()));
+        } catch (e) {}
+        return blob;
+    });
+    return _photoPromise;
+}
+
+async function _fetchProgresPhotoWithRetry(session, attempts = 3) {
     for (let i = 0; i < attempts; i++) {
         try {
             const res = await fetch(`${API_BASE}/api/progres/photo?uuid=${encodeURIComponent(session.uuid)}`, {
@@ -3171,6 +3196,7 @@ async function fetchProgresPhotoWithRetry(session, attempts = 3) {
             if (!res.ok) {
                 console.error('[progres-photo] فشل الطلب، الكود:', res.status);
                 try { console.error('[progres-photo] نص الخطأ:', (await res.text()).slice(0, 120)); } catch (e) {}
+                if (res.status === 404) break;
             } else {
                 const buf = await res.arrayBuffer();
                 const b = new Uint8Array(buf);
